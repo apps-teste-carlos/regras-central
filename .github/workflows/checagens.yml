@@ -1,0 +1,67 @@
+# Checagens obrigatórias, mantidas pela equipe dev.
+# Os projetos não copiam este arquivo: eles só apontam para ele. Uma mudança
+# aqui vale para todos os projetos na próxima checagem.
+name: checagens
+
+on:
+  workflow_call:
+
+# Nenhuma permissão por padrão; cada checagem pede só o que precisa.
+permissions: {}
+
+jobs:
+  senhas:
+    name: Senhas e chaves
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read   # só ler o código do projeto
+    steps:
+      - name: Baixar o código do projeto
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0   # traz o histórico: senha apagada continua nos commits antigos
+          persist-credentials: false
+
+      - name: Instalar o Gitleaks
+        env:
+          VERSAO: 8.30.1
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${VERSAO}/gitleaks_${VERSAO}_linux_x64.tar.gz"
+          # Só continua se o arquivo for exatamente o esperado.
+          echo "${SHA256}  gitleaks.tar.gz" | sha256sum --check
+          tar -xzf gitleaks.tar.gz gitleaks
+
+      - name: Procurar senhas e chaves
+        run: |
+          set -euo pipefail
+          # O projeto não pode afrouxar a checagem: usamos a nossa configuração e
+          # ignoramos as exceções que o próprio projeto tentar criar.
+          printf '[extend]\nuseDefault = true\n' > "$RUNNER_TEMP/gitleaks.toml"
+          mkdir -p "$RUNNER_TEMP/sem-excecoes"
+          rm -f .gitleaksignore
+          OPCOES=(
+            --config "$RUNNER_TEMP/gitleaks.toml"
+            --gitleaks-ignore-path "$RUNNER_TEMP/sem-excecoes"
+            --ignore-gitleaks-allow
+            --redact      # não mostra a senha encontrada no relatório
+            --verbose
+            --no-banner
+          )
+
+          FALHOU=0
+          echo "== Arquivos atuais"
+          "$RUNNER_TEMP/gitleaks" dir . "${OPCOES[@]}" || FALHOU=1
+          echo "== Histórico"
+          # --text: sem isso, um .gitattributes do projeto esconderia arquivos da busca.
+          "$RUNNER_TEMP/gitleaks" git . --log-opts="--text HEAD" "${OPCOES[@]}" || FALHOU=1
+
+          if [[ "$FALHOU" == 1 ]]; then
+            echo "::error title=Checagem de senhas reprovada::Veja acima o arquivo e a linha. Se for uma senha ou chave real, troque-a agora e avise a equipe dev: apagar do código não basta. Se parecer engano ou erro da checagem, fale com a equipe dev."
+            exit 1
+          fi
+          echo "Nenhuma senha ou chave conhecida foi encontrada."
