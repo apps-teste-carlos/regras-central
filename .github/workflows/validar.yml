@@ -1,0 +1,23 @@
+# Confere o próprio regras-central: toda mudança nas diretrizes precisa
+# estar registrada em diretrizes/versoes.json.
+name: validar
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  versoes:
+    name: Versões das diretrizes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 checagens/diretrizes.py central .

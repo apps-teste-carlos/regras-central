@@ -65,3 +65,28 @@ jobs:
             exit 1
           fi
           echo "Nenhuma senha ou chave conhecida foi encontrada."
+
+  diretrizes:
+    name: Diretrizes da IA
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Baixar o código do projeto
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: projeto
+          persist-credentials: false
+
+      - name: Baixar as versões oficiais
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: apps-teste-carlos/regras-central
+          ref: main
+          path: central
+          persist-credentials: false
+
+      - name: Comparar com as versões oficiais
+        # O script vem do regras-central; os arquivos do projeto são só lidos.
+        run: python3 central/checagens/diretrizes.py projeto central projeto
