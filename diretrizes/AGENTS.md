@@ -66,3 +66,4 @@ A pessoa provavelmente não é programadora. Por isso:
 1. Rode o app e os testes que existirem.
 2. Revise a mudança comparando com as regras acima.
 3. Diga à pessoa, em linguagem simples, o que mudou, o que foi testado e o que precisa da equipe dev.
+4. Confira que nenhuma senha, chave ou dado pessoal ficou no código.

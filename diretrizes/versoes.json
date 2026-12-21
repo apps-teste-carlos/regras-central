@@ -2,6 +2,7 @@
   "_como_usar": "Cada vez que diretrizes/AGENTS.md mudar, acrescente uma versão no fim. sha256 = impressão digital do arquivo. bloquear_antigas_em (AAAA-MM-DD) = a partir desse dia, projetos em versões anteriores são bloqueados; para bloqueio imediato, use a data de hoje.",
   "versoes": [
     {"versao": 1, "publicada": "2026-12-20", "sha256": "26c55801d03597103f8288ce0d86588d3fd61c30707c62c035a5c833b950270a", "descricao": "Primeira versão"},
-    {"versao": 2, "publicada": "2026-12-20", "sha256": "4e8013e4f8ead48be9b9ed8be7a62d96e997579c10a1ff29efa8b48b7bdba145", "bloquear_antigas_em": "2027-01-05", "descricao": "Explica como atualizar as diretrizes"}
+    {"versao": 2, "publicada": "2026-12-20", "sha256": "4e8013e4f8ead48be9b9ed8be7a62d96e997579c10a1ff29efa8b48b7bdba145", "bloquear_antigas_em": "2027-01-05", "descricao": "Explica como atualizar as diretrizes"},
+    {"versao": 3, "publicada": "2026-12-21", "sha256": "32f277575e6bca32132b8527213f27e66b491caaa97b918c3590983963c2b044", "bloquear_antigas_em": "2027-01-04", "descricao": "Pede para conferir segredos e dados pessoais antes de terminar"}
   ]
 }
