@@ -20,7 +20,16 @@ jobs:
       - name: Baixar o código do projeto
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          path: projeto
           fetch-depth: 0   # traz o histórico: senha apagada continua nos commits antigos
+          persist-credentials: false
+
+      - name: Baixar as regras de senha
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: apps-teste-carlos/regras-central
+          ref: main
+          path: central
           persist-credentials: false
 
       - name: Instalar o Gitleaks
@@ -37,15 +46,15 @@ jobs:
           tar -xzf gitleaks.tar.gz gitleaks
 
       - name: Procurar senhas e chaves
+        working-directory: projeto
         run: |
           set -euo pipefail
           # O projeto não pode afrouxar a checagem: usamos a nossa configuração e
           # ignoramos as exceções que o próprio projeto tentar criar.
-          printf '[extend]\nuseDefault = true\n' > "$RUNNER_TEMP/gitleaks.toml"
           mkdir -p "$RUNNER_TEMP/sem-excecoes"
           rm -f .gitleaksignore
           OPCOES=(
-            --config "$RUNNER_TEMP/gitleaks.toml"
+            --config "$GITHUB_WORKSPACE/central/checagens/senhas.toml"
             --gitleaks-ignore-path "$RUNNER_TEMP/sem-excecoes"
             --ignore-gitleaks-allow
             --redact      # não mostra a senha encontrada no relatório
@@ -61,7 +70,7 @@ jobs:
           "$RUNNER_TEMP/gitleaks" git . --log-opts="--text HEAD" "${OPCOES[@]}" || FALHOU=1
 
           if [[ "$FALHOU" == 1 ]]; then
-            echo "::error title=Checagem de senhas reprovada::Veja acima o arquivo e a linha. Se for uma senha ou chave real, troque-a agora e avise a equipe dev: apagar do código não basta. Se parecer engano ou erro da checagem, fale com a equipe dev."
+            echo "::error title=Checagem de senhas reprovada::Veja acima o arquivo e a linha. Se for uma senha ou chave real, troque-a agora e avise a equipe de Desenvolvimento. Apagar do código não basta, porque ela continua no histórico: refaça a mudança em uma branch nova, sem a senha. Se parecer engano, fale com a equipe de Desenvolvimento."
             exit 1
           fi
           echo "Nenhuma senha ou chave conhecida foi encontrada."
