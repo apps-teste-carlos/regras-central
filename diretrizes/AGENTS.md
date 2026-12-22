@@ -53,6 +53,9 @@ A pessoa provavelmente não é programadora. Por isso:
 - Mostre ao usuário uma mensagem simples, sem detalhes internos do sistema.
 - Não deixe o modo de depuração ligado no app publicado.
 
+### 7. Erros
+- Mostre ao usuário uma mensagem simples, sem detalhes internos do sistema.
+
 ## Como enviar mudanças
 
 - Trabalhe numa branch e abra um pull request. Nunca envie direto para a `main`.

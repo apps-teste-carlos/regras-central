@@ -3,6 +3,7 @@
   "versoes": [
     {"versao": 1, "publicada": "2026-12-20", "sha256": "26c55801d03597103f8288ce0d86588d3fd61c30707c62c035a5c833b950270a", "descricao": "Primeira versão"},
     {"versao": 2, "publicada": "2026-12-20", "sha256": "4e8013e4f8ead48be9b9ed8be7a62d96e997579c10a1ff29efa8b48b7bdba145", "bloquear_antigas_em": "2027-01-05", "descricao": "Explica como atualizar as diretrizes"},
-    {"versao": 3, "publicada": "2026-12-21", "sha256": "32f277575e6bca32132b8527213f27e66b491caaa97b918c3590983963c2b044", "bloquear_antigas_em": "2027-01-04", "descricao": "Pede para conferir segredos e dados pessoais antes de terminar"}
+    {"versao": 3, "publicada": "2026-12-21", "sha256": "32f277575e6bca32132b8527213f27e66b491caaa97b918c3590983963c2b044", "bloquear_antigas_em": "2027-01-04", "descricao": "Pede para conferir segredos e dados pessoais antes de terminar"},
+    {"versao": 4, "publicada": "2026-12-22", "sha256": "5a98f5f2b2709339737ded7f274a990b95021aef57fe89be0d52306bc015b6fc", "bloquear_antigas_em": "2026-12-22", "descricao": "teste"}
   ]
 }
