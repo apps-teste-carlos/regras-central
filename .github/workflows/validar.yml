@@ -1,5 +1,6 @@
 # Confere o próprio regras-central: toda mudança nas diretrizes precisa
-# estar registrada em diretrizes/versoes.json.
+# estar registrada em diretrizes/versoes.json, e as regras de senha
+# precisam acertar todos os casos de checagens/testar_senhas.py.
 name: validar
 
 on:
@@ -21,3 +22,29 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 checagens/diretrizes.py central .
+
+  senhas:
+    name: Regras de senha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar o Gitleaks
+        env:
+          VERSAO: 8.30.1
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${VERSAO}/gitleaks_${VERSAO}_linux_x64.tar.gz"
+          # Só continua se o arquivo for exatamente o esperado.
+          echo "${SHA256}  gitleaks.tar.gz" | sha256sum --check
+          tar -xzf gitleaks.tar.gz gitleaks
+
+      - run: python3 checagens/testar_senhas.py "$RUNNER_TEMP/gitleaks"

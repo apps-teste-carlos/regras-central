@@ -1,0 +1,32 @@
+[extend]
+useDefault = true
+
+# A regra padrão só pega valores longos e aleatórios. Estas pegam também senha curta e comum, como "admin123".
+[[rules]]
+id = "senha-no-codigo"
+description = "Senha, token ou chave com o valor escrito no código"
+regex = '''(?i)(?:senha|passw(?:or)?d|passwd|pwd|passphrase|secret|segredo|token|api[_-]?key|chave[_-]?(?:api|secreta|acesso))(?:[_-]?[a-z0-9]+){0,2}["'\x60\])]{0,2}(?:\s*:\s*[a-z]+)?\s*(?::=|={1,3}|!==?|=>|:|,)\s*(?:"([^"\s]{4,})"|'([^'\s]{4,})'|\x60([^\x60\s]{4,})\x60)'''
+keywords = ["senha", "passw", "pwd", "passphrase", "secret", "segredo", "token", "key", "chave"]
+[[rules.allowlists]]
+description = "Rótulos, tipos e referências, que não são senhas"
+regexTarget = "match"
+regexes = [
+  '''(?i)["'\x60](?:senha|password|passwd|text|hidden|string|bearer|basic|required|submit|true|false|null|undefined|(?:current|new)-password)["'\x60]$''',
+  '''["'\x60](?:\$\{|\{\{|<|#|\.{0,2}/|https?://)[^"'\x60]*["'\x60]$''',
+]
+
+[[rules]]
+id = "senha-em-campo-html"
+description = "Campo de senha da página já preenchido"
+regex = '''(?i)<input\b[^>]*\btype\s*=\s*["']?password\b[^>]*\bvalue\s*=\s*["']([^"'{}\s]+)["']|<input\b[^>]*\bvalue\s*=\s*["']([^"'{}\s]+)["'][^>]*\btype\s*=\s*["']?password\b'''
+keywords = ["password"]
+
+[[rules]]
+id = "senha-em-configuracao"
+description = "Senha com valor em arquivo de configuração"
+path = '''(?i)(?:^|/)(?:\.env(?:\.[\w-]+)?|[^/]+\.(?:env|properties|ya?ml|toml|ini|conf))$'''
+regex = '''(?im)^\s*(?:export\s+)?[\w.-]*(?:senha|password|passwd|pwd|secret|segredo|token|api[_-]?key)\s*[:=][ \t]*([^\s"'#$<{\[*]{4,})[ \t\r]*(?:#.*)?$'''
+keywords = ["senha", "passw", "pwd", "secret", "segredo", "token", "key"]
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = ['''(?i)[:=]\s*(?:true|false|null|none|read|write|inherit)\s*$''']
